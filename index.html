@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 Purrthday Countdown! 🎂</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(45deg, #ff6b9d, #feca57, #48dbfb, #ff9ff3);
+            background-size: 400% 400%;
+            animation: crazyGradient 10s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes crazyGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating cat emojis */
+        .floating-cats {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .cat-emoji {
+            position: absolute;
+            font-size: 30px;
+            animation: float 15s infinite linear;
+            opacity: 0.7;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            to {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        /* Main container */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            margin: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 600px;
+            position: relative;
+            z-index: 10;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: #ff6b9d;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0px #feca57;
+            animation: wiggle 1s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .time-unit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 80px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transform: scale(1);
+            transition: transform 0.3s;
+        }
+
+        .time-unit:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .label {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        /* Photo carousel */
+        .photo-carousel {
+            width: 100%;
+            height: 150px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .photo-track {
+            display: flex;
+            animation: scroll 20s linear infinite;
+            gap: 20px;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .photo-track img {
+            height: 130px;
+            width: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            object-fit: cover;
+        }
+
+        /* Cat puns */
+        .cat-pun {
+            font-size: 1.5em;
+            color: #764ba2;
+            margin: 20px 0;
+            font-style: italic;
+            animation: fadeInOut 4s infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Birthday message */
+        .birthday-message {
+            font-size: 1.2em;
+            color: #ff6b9d;
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-top: 20px;
+        }
+
+        /* Whiskers decoration */
+        .whiskers {
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: #333;
+            top: 50%;
+        }
+
+        .whiskers-left {
+            left: -50px;
+            transform: rotate(10deg);
+        }
+
+        .whiskers-right {
+            right: -50px;
+            transform: rotate(-10deg);
+        }
+
+        /* Paw prints */
+        .paw {
+            position: fixed;
+            font-size: 40px;
+            opacity: 0.3;
+            animation: pawWalk 20s infinite linear;
+        }
+
+        @keyframes pawWalk {
+            from { transform: translateX(-100px) rotate(0deg); }
+            to { transform: translateX(calc(100vw + 100px)) rotate(720deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            .number { font-size: 2em; }
+            .container { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating cat emojis background -->
+    <div class="floating-cats" id="floatingCats"></div>
+
+    <!-- Paw prints walking across -->
+    <div class="paw" style="bottom: 20%; animation-delay: 0s;">🐾</div>
+    <div class="paw" style="bottom: 40%; animation-delay: 5s;">🐾</div>
+    <div class="paw" style="bottom: 60%; animation-delay: 10s;">🐾</div>
+    <div class="paw" style="bottom: 80%; animation-delay: 15s;">🐾</div>
+
+    <div class="container">
+        <div class="whiskers whiskers-left"></div>
+        <div class="whiskers whiskers-right"></div>
+        
+        <h1>🎉 PURRTHDAY COUNTDOWN! 🐱</h1>
+        
+        <div class="cat-pun" id="catPun">Loading pawsome pun...</div>
+        
+        <div class="countdown">
+            <div class="time-unit">
+                <span class="number" id="hours">00</span>
+                <span class="label">Hours</span>
+            </div>
+            <div class="time-unit">
+                <span class="number" id="minutes">00</span>
+                <span class="label">Minutes</span>
+            </div>
+            <div class="time-unit">
+                <span class="number" id="seconds">00</span>
+                <span class="label">Seconds</span>
+            </div>
+        </div>
+
+        <!-- Photo carousel -->
+        <div class="photo-carousel">
+            <div class="photo-track" id="photoTrack">
+                <!-- Photos will be duplicated for infinite scroll -->
+                <img src="first.jpeg" alt="Memory 1">
+                <img src="second.jpeg" alt="Memory 2">
+                <img src="third.jpeg" alt="Memory 3">
+                <img src="fourth.jpeg" alt="Memory 4">
+                <img src="fifth.jpeg" alt="Memory 5">
+                <!-- Duplicate for seamless loop -->
+                <img src="first.jpeg" alt="Memory 1">
+                <img src="second.jpeg" alt="Memory 2">
+                <img src="third.jpeg" alt="Memory 3">
+                <img src="fourth.jpeg" alt="Memory 4">
+                <img src="fifth.jpeg" alt="Memory 5">
+            </div>
+        </div>
+
+        <div class="birthday-message">
+            🎂 Get ready for the most PAW-SOME birthday ever! 🎈
+        </div>
+    </div>
+
+    <script>
+        // Set birthday to tomorrow at midnight
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setHours(0, 0, 0, 0);
+
+        // Cat puns array
+        const catPuns = [
+            "You're PURR-fect in every way! 😸",
+            "Hope your birthday is CLAW-some! 🐾",
+            "You're the CAT's meow! 😻",
+            "Have a MEOW-velous birthday! 🎉",
+            "You're FUR-bulous! ✨",
+            "It's gonna be a PURR-ty! 🎊",
+            "You're absolutely CLAW-some! 💖",
+            "Time to PAW-ty! 🎈",
+            "You're KITTEN me with how awesome you are! 😹",
+            "FURR-ever young! 🌟"
+        ];
+
+        let currentPunIndex = 0;
+
+        // Update countdown
+        function updateCountdown() {
+            const now = new Date();
+            const timeLeft = tomorrow - now;
+
+            if (timeLeft <= 0) {
+                document.querySelector('h1').innerHTML = "🎉 HAPPY PURRTHDAY! 🎂";
+                document.querySelector('.countdown').innerHTML = 
+                    '<div style="font-size: 3em; color: #ff6b9d;">IT\'S YOUR SPECIAL DAY! 🐱🎈</div>';
+                document.querySelector('.cat-pun').innerHTML = "Time to celebrate, birthday cat! 🎊";
+                confetti();
+                return;
+            }
+
+            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // Rotate cat puns
+        function rotatePuns() {
+            document.getElementById('catPun').textContent = catPuns[currentPunIndex];
+            currentPunIndex = (currentPunIndex + 1) % catPuns.length;
+        }
+
+        // Create floating cat emojis
+        function createFloatingCats() {
+            const container = document.getElementById('floatingCats');
+            const catEmojis = ['😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾', '🐱'];
+            
+            for (let i = 0; i < 15; i++) {
+                const cat = document.createElement('div');
+                cat.className = 'cat-emoji';
+                cat.textContent = catEmojis[Math.floor(Math.random() * catEmojis.length)];
+                cat.style.left = Math.random() * 100 + '%';
+                cat.style.animationDelay = Math.random() * 15 + 's';
+                cat.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(cat);
+            }
+        }
+
+        // Confetti effect for birthday
+        function confetti() {
+            const colors = ['#ff6b9d', '#feca57', '#48dbfb', '#ff9ff3', '#fd79a8'];
+            for (let i = 0; i < 100; i++) {
+                const confettiPiece = document.createElement('div');
+                confettiPiece.style.position = 'fixed';
+                confettiPiece.style.width = '10px';
+                confettiPiece.style.height = '10px';
+                confettiPiece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confettiPiece.style.left = Math.random() * 100 + '%';
+                confettiPiece.style.top = '-10px';
+                confettiPiece.style.opacity = Math.random();
+                confettiPiece.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+                confettiPiece.style.transition = 'all 3s ease-out';
+                document.body.appendChild(confettiPiece);
+                
+                setTimeout(() => {
+                    confettiPiece.style.top = '100vh';
+                    confettiPiece.style.transform = 'rotate(' + Math.random() * 720 + 'deg)';
+                    confettiPiece.style.opacity = '0';
+                }, 100);
+                
+                setTimeout(() => confettiPiece.remove(), 3000);
+            }
+        }
+
+        // Initialize
+        createFloatingCats();
+        updateCountdown();
+        rotatePuns();
+        setInterval(updateCountdown, 1000);
+        setInterval(rotatePuns, 4000);
+    </script>
+</body>
+</html>
