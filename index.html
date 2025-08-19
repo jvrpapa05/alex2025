@@ -216,6 +216,116 @@
             .number { font-size: 2em; }
             .container { padding: 20px; }
         }
+
+        /* Alex Card Styles */
+        .alex-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .card-header {
+            cursor: pointer;
+            text-align: center;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            transition: transform 0.3s;
+        }
+
+        .card-header:hover {
+            transform: scale(1.02);
+        }
+
+        .card-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 1.8em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .card-toggle {
+            display: block;
+            color: white;
+            font-size: 1em;
+            margin-top: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .card-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+            padding: 0;
+        }
+
+        .card-content.show {
+            max-height: 300px;
+            padding: 30px 10px;
+        }
+
+        .trait-display {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .trait-item {
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: scale(0);
+            opacity: 0;
+            animation: popIn 0.5s forwards;
+            display: inline-block;
+            max-width: 100%;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .trait-item:hover {
+            transform: scale(1.05) rotate(2deg);
+            transition: transform 0.3s;
+        }
+
+        .trait-emoji {
+            font-size: 1.5em;
+            margin: 0 10px;
+            display: inline-block;
+            animation: dancingEmoji 1s ease-in-out infinite;
+        }
+
+        @keyframes dancingEmoji {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
     </style>
 </head>
 <body>
@@ -271,6 +381,19 @@
 
         <div class="birthday-message">
             🎂 Get ready for the most PAW-SOME birthday ever! 🎈
+        </div>
+    </div>
+
+    <!-- More About Alex Card -->
+    <div class="alex-card" id="alexCard">
+        <div class="card-header" onclick="showRandomTrait()">
+            <h2>✨ More about Alex ✨</h2>
+            <span class="card-toggle" id="cardToggle">👇 Click to reveal a fun fact! 👇</span>
+        </div>
+        <div class="card-content" id="cardContent">
+            <div class="trait-display" id="traitDisplay">
+                <!-- Single trait will be shown here -->
+            </div>
         </div>
     </div>
 
@@ -373,6 +496,62 @@
         rotatePuns();
         setInterval(updateCountdown, 1000);
         setInterval(rotatePuns, 4000);
+
+        // Hard-coded traits (since local file reading can be tricky)
+        // You can update these traits directly in the code
+        const alexTraits = [
+            "Grabe malasing!",
+            "Ang ingay ng bunganga, CHAROOT AHAHA!",
+            "Very once call away. NAOL!",
+            "Pinaka pogi sa Encanto, SHEEEEEEEEEESHH",
+			"Natutulog sa inumanaaaan, GRABEEEEEEEEEEEEE",
+			"Nag pra-practice sa Rank sa ML, BAKET GANON?!",
+			"Ayaw mag-birthday mamaya HUHU",
+			"FUR PARENT, pinaka poging anak si YAMATE KUDASAI"
+        ];
+
+        let currentTraitIndex = -1;
+        let isCardOpen = false;
+
+        // Show random trait
+        function showRandomTrait() {
+            const content = document.getElementById('cardContent');
+            const display = document.getElementById('traitDisplay');
+            const toggle = document.getElementById('cardToggle');
+            const emojis = ['🌟', '💫', '✨', '🎉', '🎊', '🎈', '💖', '🔥', '😎', '🎯', '🎂', '🎸', '🚀', '🌈'];
+            
+            // If card is closed, open it
+            if (!isCardOpen) {
+                content.classList.add('show');
+                isCardOpen = true;
+                toggle.textContent = '👇 Click for another fun fact! 👇';
+            }
+            
+            // Get a random trait (different from the current one)
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * alexTraits.length);
+            } while (newIndex === currentTraitIndex && alexTraits.length > 1);
+            
+            currentTraitIndex = newIndex;
+            
+            // Get random emojis
+            const emoji1 = emojis[Math.floor(Math.random() * emojis.length)];
+            const emoji2 = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            // Display the trait with animation
+            display.innerHTML = `
+                <div class="trait-item">
+                    <span class="trait-emoji">${emoji1}</span>
+                    ${alexTraits[currentTraitIndex]}
+                    <span class="trait-emoji">${emoji2}</span>
+                </div>
+            `;
+        }
+
+        // Alternative: If you want to try loading from a JavaScript file instead
+        // Create a file called traits.js with: const traitsFromFile = ["trait1", "trait2", ...];
+        // Then include it with: <script src="traits.js"></script>
     </script>
 </body>
 </html>
