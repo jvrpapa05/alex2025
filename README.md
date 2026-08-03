@@ -18,11 +18,15 @@ Pages, has no way to list the contents of a folder. Nothing tells it that
 `IMG_4021.jpg` exists. So `update-photos` looks in the folder for you and writes
 the list into `photos.js`, which the page reads on load.
 
-### Changing the order
+### Order
 
-Open `photos.js` and rearrange the lines — that's the order they appear in.
-Re-running `update-photos` keeps your arrangement: it only drops photos you've
-deleted and appends ones you've added.
+Photos are shuffled on every visit, so the page looks a little different each
+time you open it.
+
+To pin them to a fixed order instead, set `SHUFFLE_PHOTOS = false` in
+`index.html` and arrange the lines in `photos.js` however you like. Re-running
+`update-photos` keeps that arrangement — it only drops photos you've deleted and
+appends ones you've added.
 
 ### If you'd rather not run anything
 

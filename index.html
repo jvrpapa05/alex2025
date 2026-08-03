@@ -4,25 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A countdown to Alex's birthday on August 20.">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="light">
     <title>For Alex — August 20</title>
     <style>
         :root {
-            /* Warm dark ground, pulled from the string lights and stage glow in the photos */
-            --ink:        #16111a;
-            --ink-soft:   #1e1822;
-            --paper:      #f2e9df;
-            --muted:      #a2919c;
-            --amber:      #e8a13a;
-            --rose:       #d4566f;
-            --rule:       rgba(242, 233, 223, 0.14);
-            --rule-faint: rgba(242, 233, 223, 0.07);
+            /* Four spot colours, mixed the way a riso press would */
+            --paper:  #efe5d2;
+            --white:  #fffdf6;
+            --ink:    #17151a;
+            --red:    #ef4327;
+            --blue:   #2a44c8;
+            --acid:   #dbe02b;
 
-            --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
-            --sans:  system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --display: Impact, Haettenschweiler, 'Franklin Gothic Bold', 'Arial Black',
+                       'Helvetica Neue', system-ui, sans-serif;
+            --serif:   'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+            --mono:    ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+            --sans:    system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
 
-            --measure: 40rem;
-            --strip-height: 200px;
+            --shadow: 6px 6px 0 var(--ink);
+            --shadow-sm: 4px 4px 0 var(--ink);
         }
 
         *,
@@ -35,202 +36,416 @@
 
         [hidden] { display: none !important; }
 
-        html { -webkit-text-size-adjust: 100%; }
+        html {
+            -webkit-text-size-adjust: 100%;
+            scroll-behavior: smooth;
+        }
 
         body {
             min-height: 100vh;
-            background-color: var(--ink);
-            /* Two static glows give the flat colour some depth — no animated gradient */
-            background-image:
-                radial-gradient(80ch 55ch at 50% -10%, rgba(232, 161, 58, 0.13), transparent 70%),
-                radial-gradient(70ch 50ch at 108% 105%, rgba(212, 86, 111, 0.12), transparent 70%);
-            background-attachment: fixed;
-            color: var(--paper);
+            background-color: var(--paper);
+            color: var(--ink);
             font-family: var(--sans);
             font-size: 16px;
-            line-height: 1.6;
+            line-height: 1.55;
+            overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Fine grain, so the flat areas read as printed rather than rendered */
+        /* Everything set in the display face.
+           Impact ships with Windows and macOS but not with iOS or Android, where
+           this falls back to the system sans. Asking for weight 900 makes that
+           fallback heavy enough to hold the layout; font-synthesis: none stops
+           browsers that *do* have Impact from faking a bold on top of it. */
+        .hero-title,
+        .tick-value,
+        .today,
+        .band-set span,
+        .collage-head h2,
+        .about h2,
+        .fact {
+            font-family: var(--display);
+            font-weight: 900;
+            font-synthesis: none;
+            font-synthesis-weight: none;
+        }
+
+        /* Press texture: coarse grain over a fine halftone dot screen */
         .grain {
             position: fixed;
             inset: 0;
-            z-index: 0;
+            z-index: 200;
             pointer-events: none;
-            opacity: 0.05;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+            mix-blend-mode: multiply;
+            opacity: 0.5;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.5' fill='%23000' opacity='0.13'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
         }
 
         .page {
             position: relative;
             z-index: 1;
-            max-width: var(--measure);
+            max-width: 78rem;
             margin-inline: auto;
-            padding: clamp(3rem, 9vw, 6.5rem) clamp(1.4rem, 5vw, 2.5rem) clamp(3rem, 7vw, 5rem);
+            padding: clamp(1.25rem, 4vw, 3rem) clamp(1.1rem, 4vw, 3rem) 0;
+        }
+
+        /* ---------- Entrances ---------- */
+
+        /* Only hide things for their entrance if scripting is actually running,
+           so the page never sits blank when it isn't */
+        .js .rise {
+            opacity: 0;
+            transform: translateY(26px);
+        }
+
+        .rise.is-in {
+            opacity: 1;
+            transform: none;
+            transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         /* ---------- Masthead ---------- */
 
         .masthead {
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.1rem;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
         }
 
-        .mark {
-            width: 40px;
-            height: 26px;
-            color: var(--amber);
+        .stamp {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 1rem 0.5rem 0.75rem;
+            background: var(--red);
+            color: var(--white);
+            border: 2px solid var(--ink);
+            box-shadow: var(--shadow-sm);
+            transform: rotate(-3deg);
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .stamp:hover { transform: rotate(2deg) scale(1.05); }
+
+        .stamp svg {
+            width: 26px;
+            height: 18px;
             fill: none;
             stroke: currentColor;
-            stroke-width: 1.4;
+            stroke-width: 1.8;
             stroke-linecap: round;
             stroke-linejoin: round;
+            flex: none;
         }
 
-        .mark .solid {
-            fill: currentColor;
-            stroke: none;
-        }
+        .stamp svg .solid { fill: currentColor; stroke: none; }
 
-        .eyebrow {
+        .dateline {
+            font-family: var(--mono);
             font-size: 0.7rem;
+            letter-spacing: 0.16em;
             text-transform: uppercase;
-            letter-spacing: 0.42em;
-            /* letter-spacing adds a trailing gap; nudge back so it reads centred */
-            text-indent: 0.42em;
-            color: var(--amber);
+            text-align: right;
+            padding-top: 0.5rem;
+            transform: rotate(2deg);
         }
 
-        /* ---------- Lede ---------- */
+        /* ---------- Hero ---------- */
 
-        .lede {
-            margin-top: clamp(2.5rem, 7vw, 4rem);
-            text-align: center;
+        .hero {
+            position: relative;
+            margin-top: clamp(1.5rem, 5vw, 3rem);
         }
 
-        .headline {
+        .kicker {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            padding-left: 0.35rem;
+        }
+
+        .kicker::before {
+            content: '';
+            display: inline-block;
+            width: 2.5rem;
+            height: 2px;
+            background: var(--ink);
+            vertical-align: middle;
+            margin-right: 0.7rem;
+        }
+
+        .hero-title {
+            font-size: clamp(3.6rem, 17vw, 11rem);
+            line-height: 0.8;
+            letter-spacing: -0.01em;
+            text-transform: uppercase;
+            margin-top: 0.4rem;
+            /* Long spelled-out numbers must not spill off a phone */
+            overflow-wrap: break-word;
+        }
+
+        .hero-title .line-1,
+        .hero-title .line-2 {
+            display: block;
+        }
+
+        .hero-title .line-2 {
+            color: var(--red);
+            margin-left: 0.06em;
+        }
+
+        /* Outlined type, but only where the browser can actually draw it */
+        @supports (-webkit-text-stroke: 1px #000) {
+            .hero-title .line-2 {
+                color: transparent;
+                -webkit-text-stroke: clamp(1.5px, 0.5vw, 3px) var(--ink);
+            }
+        }
+
+        .hero-sub {
+            margin-top: 1.4rem;
             font-family: var(--serif);
-            font-weight: 400;
-            font-size: clamp(2.7rem, 10vw, 5rem);
-            line-height: 1.02;
-            letter-spacing: -0.022em;
-            text-wrap: balance;
+            font-style: italic;
+            font-size: clamp(1.05rem, 2.6vw, 1.5rem);
         }
 
-        .subhead {
-            margin-top: 1.1rem;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.24em;
-            text-indent: 0.24em;
-            color: var(--muted);
-        }
+        /* ---------- Countdown tickets ---------- */
 
-        /* ---------- Clock ---------- */
-
-        .clock {
-            margin-top: clamp(2.75rem, 7vw, 4rem);
+        .ticker {
+            margin-top: clamp(2rem, 5vw, 3rem);
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            border-top: 1px solid var(--rule);
-            border-bottom: 1px solid var(--rule);
+            gap: clamp(0.6rem, 2vw, 1.25rem);
         }
 
-        .unit {
-            padding: clamp(1.2rem, 3.5vw, 1.9rem) 0.35rem;
+        .tick {
+            position: relative;
+            background: var(--white);
+            border: 2px solid var(--ink);
+            box-shadow: var(--shadow-sm);
+            padding: clamp(0.7rem, 2.2vw, 1.1rem) 0.4rem clamp(0.5rem, 1.6vw, 0.8rem);
             text-align: center;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .unit + .unit {
-            border-left: 1px solid var(--rule-faint);
-        }
+        .tick:nth-child(1) { transform: rotate(-1.6deg); background: var(--red); color: var(--white); }
+        .tick:nth-child(2) { transform: rotate(1.1deg); }
+        .tick:nth-child(3) { transform: rotate(-0.8deg); }
+        .tick:nth-child(4) { transform: rotate(1.7deg); }
 
-        .unit-value {
+        .tick:hover { transform: rotate(0) translateY(-5px); }
+
+        .tick-value {
             display: block;
-            font-family: var(--serif);
-            font-size: clamp(1.9rem, 7vw, 3.1rem);
+            font-size: clamp(2rem, 7.5vw, 4rem);
             line-height: 1;
-            font-variant-numeric: lining-nums tabular-nums;
-            font-feature-settings: 'tnum' 1, 'lnum' 1;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: 'tnum' 1;
         }
 
-        .unit-name {
+        .tick-value.is-ticking {
+            animation: flip 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes flip {
+            0%   { transform: translateY(-42%) scale(0.9); opacity: 0; }
+            60%  { transform: translateY(6%) scale(1.03); opacity: 1; }
+            100% { transform: none; }
+        }
+
+        .tick-name {
             display: block;
-            margin-top: 0.75rem;
+            margin-top: 0.5rem;
+            font-family: var(--mono);
             font-size: 0.6rem;
+            letter-spacing: 0.18em;
+            text-indent: 0.18em;
             text-transform: uppercase;
-            letter-spacing: 0.2em;
-            text-indent: 0.2em;
-            color: var(--muted);
         }
 
         .today {
-            padding: clamp(2rem, 6vw, 3rem) 1rem;
+            margin-top: clamp(2rem, 5vw, 3rem);
+            background: var(--acid);
+            border: 2px solid var(--ink);
+            box-shadow: var(--shadow);
+            padding: clamp(1.5rem, 5vw, 2.75rem) 1rem;
             text-align: center;
-            font-family: var(--serif);
-            font-style: italic;
-            font-size: clamp(1.3rem, 4.5vw, 1.9rem);
-            color: var(--amber);
-            border-top: 1px solid var(--rule);
-            border-bottom: 1px solid var(--rule);
-            margin-top: clamp(2.75rem, 7vw, 4rem);
+            font-size: clamp(1.8rem, 7vw, 4rem);
+            line-height: 0.95;
+            text-transform: uppercase;
+            transform: rotate(-1deg);
         }
 
-        /* ---------- Photo strip ---------- */
+        /* ---------- Marquee band ---------- */
 
-        .strip {
-            margin-top: clamp(2.5rem, 7vw, 3.75rem);
+        .band {
+            margin-top: clamp(2.25rem, 5vw, 3.25rem);
+            /* Break the page gutters so the band runs edge to edge */
+            margin-inline: calc(50% - 50vw);
+            background: var(--ink);
+            color: var(--paper);
+            border-block: 2px solid var(--ink);
             overflow: hidden;
-            /* Fade the ends so photos enter and leave rather than getting chopped */
-            -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-            mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+            transform: rotate(-1deg);
         }
 
-        .strip-track {
+        .band-track {
             display: flex;
             width: max-content;
-            animation: drift linear infinite;
+            animation: slide 26s linear infinite;
         }
 
-        .strip:hover .strip-track,
-        .strip:focus-within .strip-track {
-            animation-play-state: paused;
-        }
-
-        /* Two identical sets sit side by side, each with a trailing gap, so a
-           shift of exactly half the track width loops without a seam. */
-        .strip-set {
+        .band-set {
             display: flex;
-            gap: 14px;
-            padding-right: 14px;
+            flex: none;
         }
 
-        @keyframes drift {
+        .band-set span {
+            font-size: clamp(1.1rem, 3vw, 1.9rem);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 0.55rem 1.1rem;
+            white-space: nowrap;
+        }
+
+        .band-set span:nth-child(even) { color: var(--acid); }
+
+        @keyframes slide {
             from { transform: translateX(0); }
             to   { transform: translateX(-50%); }
         }
 
-        .strip img {
-            height: var(--strip-height);
-            width: auto;
+        /* ---------- Photo collage ---------- */
+
+        .collage-head {
+            margin-top: clamp(2.5rem, 6vw, 4rem);
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 0.6rem;
+        }
+
+        .collage-head h2 {
+            font-size: clamp(1.4rem, 4.5vw, 2.4rem);
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .collage-head span {
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            flex: none;
+        }
+
+        .collage {
+            margin-top: clamp(1.75rem, 4vw, 2.75rem);
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+            gap: clamp(1.1rem, 3vw, 2rem);
+        }
+
+        /* Each photo sits in a paper frame, dropped at its own angle */
+        .snap {
+            --tilt: 0deg;
+            position: relative;
+            background: var(--white);
+            padding: 9px 9px 34px;
+            border: 2px solid var(--ink);
+            box-shadow: var(--shadow);
+            transform: rotate(var(--tilt));
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.4s ease;
+        }
+
+        .snap:hover {
+            transform: rotate(0deg) translateY(-8px) scale(1.03);
+            box-shadow: 12px 12px 0 var(--ink);
+            z-index: 5;
+        }
+
+        .snap img {
             display: block;
-            border-radius: 2px;
-            /* A hairline instead of a drop shadow — reads like a printed edge */
-            box-shadow: 0 0 0 1px rgba(242, 233, 223, 0.16), 0 12px 28px rgba(0, 0, 0, 0.45);
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            object-fit: cover;
+            background: var(--paper);
+        }
+
+        /* A couple of frames run wide and short, so the grid isn't a chessboard */
+        .snap.is-wide {
+            grid-column: span 2;
+        }
+
+        .snap.is-wide img {
+            aspect-ratio: 16 / 10;
+        }
+
+        .snap-caption {
+            position: absolute;
+            left: 12px;
+            bottom: 8px;
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink);
+        }
+
+        .snap::after {
+            /* strip of tape */
+            content: '';
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            width: 74px;
+            height: 22px;
+            transform: translateX(-50%) rotate(-3deg);
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(23, 21, 26, 0.12);
+            box-shadow: 0 1px 2px rgba(23, 21, 26, 0.12);
         }
 
         /* ---------- Pun ---------- */
 
+        /* clip-path would cut the hard shadow off, so the shadow lives on the
+           wrapper as a filter and the clip happens on the sheet inside it */
+        .pun-block {
+            margin-top: clamp(2.75rem, 6vw, 4.5rem);
+            transform: rotate(0.8deg);
+            filter: drop-shadow(6px 6px 0 var(--ink));
+        }
+
+        .pun-sheet {
+            background: var(--blue);
+            color: var(--white);
+            border: 2px solid var(--ink);
+            padding: clamp(1.75rem, 5vw, 3rem) clamp(1.25rem, 4vw, 2.5rem)
+                     clamp(2.5rem, 6vw, 3.75rem);
+            /* torn lower edge */
+            clip-path: polygon(0 0, 100% 0, 100% 93%, 94% 100%, 88% 94%, 81% 100%,
+                               74% 95%, 67% 100%, 60% 94%, 53% 100%, 46% 95%,
+                               39% 100%, 32% 94%, 25% 100%, 18% 95%, 11% 100%,
+                               5% 94%, 0 100%);
+        }
+
         .pun {
-            margin-top: clamp(2.5rem, 7vw, 3.75rem);
-            text-align: center;
             font-family: var(--serif);
             font-style: italic;
-            font-size: clamp(1.05rem, 3vw, 1.3rem);
-            color: var(--muted);
+            font-size: clamp(1.25rem, 4vw, 2.1rem);
+            line-height: 1.3;
+            text-align: center;
             text-wrap: balance;
         }
 
@@ -240,190 +455,227 @@
         /* ---------- More about Alex ---------- */
 
         .about {
-            margin-top: clamp(3rem, 8vw, 4.5rem);
-            border: 1px solid var(--rule);
-            border-radius: 3px;
-            padding: clamp(1.6rem, 5vw, 2.4rem);
+            position: relative;
+            margin-top: clamp(2.75rem, 6vw, 4.5rem);
+            background: var(--white);
+            border: 2px solid var(--ink);
+            box-shadow: var(--shadow);
+            padding: clamp(1.75rem, 5vw, 2.75rem);
+            transform: rotate(-0.6deg);
             text-align: center;
         }
 
-        .about-title {
-            font-family: var(--serif);
-            font-weight: 400;
-            font-size: 1.35rem;
-            letter-spacing: -0.01em;
+        .about::before {
+            content: '';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            width: 120px;
+            height: 28px;
+            transform: translateX(-50%) rotate(-2deg);
+            background: rgba(219, 224, 43, 0.75);
+            border: 1px solid rgba(23, 21, 26, 0.15);
+        }
+
+        .about h2 {
+            font-size: clamp(1.5rem, 5vw, 2.6rem);
+            text-transform: uppercase;
+            line-height: 1;
         }
 
         .about-toggle {
-            margin-top: 1.1rem;
-            padding: 0.55rem 0;
-            background: none;
-            border: none;
-            border-bottom: 1px solid var(--amber);
-            color: var(--amber);
-            font-family: var(--sans);
-            font-size: 0.68rem;
+            margin-top: 1.2rem;
+            padding: 0.6rem 1.4rem;
+            background: var(--acid);
+            color: var(--ink);
+            border: 2px solid var(--ink);
+            box-shadow: var(--shadow-sm);
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.16em;
+            text-indent: 0.16em;
             text-transform: uppercase;
-            letter-spacing: 0.22em;
-            text-indent: 0.22em;
             cursor: pointer;
-            transition: color 0.25s, border-color 0.25s;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
         }
 
         .about-toggle:hover,
         .about-toggle:focus-visible {
-            color: var(--paper);
-            border-color: var(--paper);
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0 var(--ink);
         }
 
-        /* 0fr -> 1fr expands to the real content height, whatever its length */
+        .about-toggle:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0 var(--ink);
+        }
+
+        /* 0fr -> 1fr expands to the real height, whatever the line length */
         .about-panel {
             display: grid;
             grid-template-rows: 0fr;
-            transition: grid-template-rows 0.45s ease;
+            transition: grid-template-rows 0.45s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .about-panel.is-open {
-            grid-template-rows: 1fr;
-        }
+        .about-panel.is-open { grid-template-rows: 1fr; }
 
-        .about-panel > div {
-            overflow: hidden;
-        }
+        .about-panel > div { overflow: hidden; }
 
         .fact {
             margin: 1.75rem auto 0;
-            padding-left: 1.15rem;
-            max-width: 34ch;
-            border-left: 2px solid var(--rose);
-            font-family: var(--serif);
-            font-size: clamp(1.1rem, 3.2vw, 1.35rem);
-            line-height: 1.45;
-            text-align: left;
-            text-wrap: pretty;
-            animation: rise 0.45s ease both;
+            max-width: 24ch;
+            font-size: clamp(1.5rem, 5.5vw, 2.6rem);
+            line-height: 1.02;
+            text-transform: uppercase;
+            color: var(--red);
+            animation: pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
-        @keyframes rise {
-            from { opacity: 0; transform: translateY(7px); }
-            to   { opacity: 1; transform: translateY(0); }
+        @keyframes pop {
+            from { opacity: 0; transform: scale(0.9) rotate(-2deg); }
+            to   { opacity: 1; transform: none; }
         }
 
         /* ---------- Colophon ---------- */
 
         .colophon {
-            margin-top: clamp(3rem, 8vw, 4.5rem);
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--rule-faint);
+            margin-top: clamp(3rem, 7vw, 5rem);
+            margin-inline: calc(50% - 50vw);
+            background: var(--ink);
+            color: var(--paper);
+            padding: 1.5rem clamp(1.1rem, 4vw, 3rem);
             text-align: center;
-            font-size: 0.65rem;
+            font-family: var(--mono);
+            font-size: 0.66rem;
+            letter-spacing: 0.2em;
+            text-indent: 0.2em;
             text-transform: uppercase;
-            letter-spacing: 0.22em;
-            text-indent: 0.22em;
-            color: var(--muted);
         }
 
         /* ---------- Confetti ---------- */
 
         .confetti {
             position: fixed;
-            top: -12px;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
+            top: -14px;
+            width: 9px;
+            height: 14px;
+            border: 1px solid var(--ink);
             pointer-events: none;
-            z-index: 50;
+            z-index: 150;
             transition: transform 4.5s cubic-bezier(0.3, 0, 0.7, 1), opacity 4.5s ease-in;
         }
 
-        /* ---------- Focus ---------- */
-
         :focus-visible {
-            outline: 2px solid var(--amber);
+            outline: 3px solid var(--blue);
             outline-offset: 3px;
         }
 
         /* ---------- Narrow screens ---------- */
 
-        @media (max-width: 30rem) {
-            :root { --strip-height: 150px; }
-
-            .clock {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            /* With two per row the third cell starts a new row — reset its divider
-               and draw the horizontal one instead */
-            .unit:nth-child(odd) { border-left: none; }
-            .unit:nth-child(n + 3) { border-top: 1px solid var(--rule-faint); }
+        @media (max-width: 34rem) {
+            .ticker { grid-template-columns: repeat(2, 1fr); }
+            /* One wide frame per row is all that fits */
+            .snap.is-wide { grid-column: span 1; }
+            .snap.is-wide img { aspect-ratio: 4 / 5; }
         }
 
         @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
             }
 
-            /* The strip stops drifting, so let it be scrolled by hand instead */
-            .strip {
-                overflow-x: auto;
-                -webkit-mask-image: none;
-                mask-image: none;
-            }
+            .rise { opacity: 1; transform: none; }
         }
     </style>
 </head>
 <body>
+    <script>document.documentElement.classList.add('js');</script>
+
     <div class="grain" aria-hidden="true"></div>
 
-    <main class="page">
+    <div class="page">
         <header class="masthead">
-            <svg class="mark" viewBox="0 0 40 26" aria-hidden="true">
-                <path d="M7 12.5V3.2l7.2 5.1" />
-                <path d="M33 12.5V3.2l-7.2 5.1" />
-                <path d="M7 12.5c0 7 5.9 10.9 13 10.9s13-3.9 13-10.9" />
-                <circle class="solid" cx="15.2" cy="13.4" r="1.05" />
-                <circle class="solid" cx="24.8" cy="13.4" r="1.05" />
-                <path d="M18.5 16.9 20 18.1l1.5-1.2" />
-            </svg>
-            <p class="eyebrow">For Alex</p>
+            <p class="stamp">
+                <svg viewBox="0 0 40 26" aria-hidden="true">
+                    <path d="M7 12.5V3.2l7.2 5.1" />
+                    <path d="M33 12.5V3.2l-7.2 5.1" />
+                    <path d="M7 12.5c0 7 5.9 10.9 13 10.9s13-3.9 13-10.9" />
+                    <circle class="solid" cx="15.2" cy="13.4" r="1.05" />
+                    <circle class="solid" cx="24.8" cy="13.4" r="1.05" />
+                    <path d="M18.5 16.9 20 18.1l1.5-1.2" />
+                </svg>
+                For Alex
+            </p>
+            <p class="dateline" id="dateline">August 20</p>
         </header>
 
-        <section class="lede">
-            <h1 class="headline" id="headline">Counting down</h1>
-            <p class="subhead" id="subhead">Until August 20</p>
+        <section class="hero rise">
+            <p class="kicker" id="kicker">The countdown</p>
+            <h1 class="hero-title" id="headline">
+                <span class="line-1">Sixteen</span>
+                <span class="line-2">Days</span>
+            </h1>
+            <p class="hero-sub" id="subhead">until August 20</p>
         </section>
 
-        <section class="clock" id="clock">
-            <div class="unit">
-                <span class="unit-value" id="days">00</span>
-                <span class="unit-name">Days</span>
+        <section class="ticker rise" id="clock">
+            <div class="tick">
+                <span class="tick-value" id="days">00</span>
+                <span class="tick-name">Days</span>
             </div>
-            <div class="unit">
-                <span class="unit-value" id="hours">00</span>
-                <span class="unit-name">Hours</span>
+            <div class="tick">
+                <span class="tick-value" id="hours">00</span>
+                <span class="tick-name">Hours</span>
             </div>
-            <div class="unit">
-                <span class="unit-value" id="minutes">00</span>
-                <span class="unit-name">Minutes</span>
+            <div class="tick">
+                <span class="tick-value" id="minutes">00</span>
+                <span class="tick-name">Mins</span>
             </div>
-            <div class="unit">
-                <span class="unit-value" id="seconds">00</span>
-                <span class="unit-name">Seconds</span>
+            <div class="tick">
+                <span class="tick-value" id="seconds">00</span>
+                <span class="tick-name">Secs</span>
             </div>
         </section>
 
-        <p class="today" id="today" hidden>The day is here.</p>
+        <p class="today" id="today" hidden>Happy birthday,<br>Alex</p>
 
-        <figure class="strip" id="strip" hidden>
-            <div class="strip-track" id="stripTrack"></div>
-        </figure>
+        <div class="band" aria-hidden="true">
+            <div class="band-track">
+                <div class="band-set">
+                    <span>Happy birthday Alex</span><span>&starf;</span>
+                    <span>August twenty</span><span>&starf;</span>
+                    <span>Pinaka pogi sa Encanto</span><span>&starf;</span>
+                    <span>Paw-ty time</span><span>&starf;</span>
+                </div>
+                <div class="band-set">
+                    <span>Happy birthday Alex</span><span>&starf;</span>
+                    <span>August twenty</span><span>&starf;</span>
+                    <span>Pinaka pogi sa Encanto</span><span>&starf;</span>
+                    <span>Paw-ty time</span><span>&starf;</span>
+                </div>
+            </div>
+        </div>
 
-        <p class="pun" id="pun">You&rsquo;re the cat&rsquo;s meow.</p>
+        <div id="gallery" hidden>
+            <div class="collage-head rise">
+                <h2>The evidence</h2>
+                <span id="photoCount"></span>
+            </div>
+            <section class="collage" id="collage"></section>
+        </div>
 
-        <section class="about">
-            <h2 class="about-title">More about Alex</h2>
+        <section class="pun-block rise">
+            <div class="pun-sheet">
+                <p class="pun" id="pun">You&rsquo;re the cat&rsquo;s meow.</p>
+            </div>
+        </section>
+
+        <section class="about rise">
+            <h2>More about Alex</h2>
             <button type="button" class="about-toggle" id="aboutToggle"
                     aria-expanded="false" aria-controls="aboutPanel">Reveal a fact</button>
             <div class="about-panel" id="aboutPanel">
@@ -432,9 +684,9 @@
                 </div>
             </div>
         </section>
+    </div>
 
-        <footer class="colophon" id="colophon">August 20</footer>
-    </main>
+    <footer class="colophon" id="colophon">For Alex</footer>
 
     <!-- The list of photos, written by update-photos. Absent is fine: the page
          falls back to guessing numbered filenames. -->
@@ -459,12 +711,15 @@
             const PHOTO_NAMES = ['first', 'second', 'third', 'fourth', 'fifth'];
             const PHOTO_LIMIT = 24;   // highest number we look for
             const PHOTO_BATCH = 8;    // probed in parallel; we stop after an empty batch
-            const SECONDS_PER_PHOTO = 6;
+            // Reshuffle on every visit. Set to false to use the photos.js order as-is.
+            const SHUFFLE_PHOTOS = true;
+            const MAX_TILT_DEG = 3.2;
+            const WIDE_FRAME_CHANCE = 0.25;
 
             const PUN_INTERVAL_MS = 7000;
-            const CONFETTI_COUNT = 70;
+            const CONFETTI_COUNT = 90;
             const CONFETTI_LIFETIME_MS = 5000;
-            const CONFETTI_COLORS = ['#e8a13a', '#d4566f', '#f2e9df'];
+            const CONFETTI_COLORS = ['#ef4327', '#2a44c8', '#dbe02b', '#fffdf6'];
 
             const MS_PER_SECOND = 1000;
             const MS_PER_MINUTE = 60 * MS_PER_SECOND;
@@ -505,15 +760,18 @@
 
             const el = {
                 headline: $('headline'),
+                kicker: $('kicker'),
                 subhead: $('subhead'),
+                dateline: $('dateline'),
                 clock: $('clock'),
                 today: $('today'),
                 days: $('days'),
                 hours: $('hours'),
                 minutes: $('minutes'),
                 seconds: $('seconds'),
-                strip: $('strip'),
-                stripTrack: $('stripTrack'),
+                gallery: $('gallery'),
+                collage: $('collage'),
+                photoCount: $('photoCount'),
                 pun: $('pun'),
                 aboutToggle: $('aboutToggle'),
                 aboutPanel: $('aboutPanel'),
@@ -541,10 +799,20 @@
                 }
                 const hundreds = `${ONES[Math.floor(n / 100)]} hundred`;
                 const rest = n % 100;
-                return rest ? `${hundreds} and ${inWords(rest)}` : hundreds;
+                return rest ? `${hundreds} ${inWords(rest)}` : hundreds;
             }
 
             const sentenceCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+            /** Fisher-Yates, on a copy — every visit gets a different arrangement. */
+            function shuffle(items) {
+                const result = [...items];
+                for (let i = result.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [result[i], result[j]] = [result[j], result[i]];
+                }
+                return result;
+            }
 
             /* ------------------------------------------------------------------
              * Countdown
@@ -576,28 +844,51 @@
 
                 el.clock.hidden = on;
                 el.today.hidden = !on;
+                el.headline.hidden = on;
 
                 if (on) {
                     lastHeadline = '';
-                    el.headline.textContent = 'Happy birthday, Alex.';
-                    el.subhead.textContent = formatDate(target);
+                    el.kicker.textContent = 'The day itself';
+                    el.subhead.textContent = `It’s ${formatDate(target)}. Go and celebrate.`;
                     el.pun.textContent = 'Many happy returns, from all of us.';
                     dropConfetti();
                 } else {
-                    el.subhead.textContent = `Until ${formatDate(target)}`;
+                    el.kicker.textContent = 'The countdown';
+                    el.subhead.textContent = `until ${formatDate(target)}`;
                 }
             }
 
             /** The headline only changes once a day, so don't touch the DOM every tick. */
             function setHeadline(days) {
-                let text;
-                if (days === 0) text = 'Hours away';
-                else if (days === 1) text = 'One more day';
-                else text = `${sentenceCase(inWords(days))} days`;
+                let first;
+                let second;
 
-                if (text === lastHeadline) return;
-                lastHeadline = text;
-                el.headline.textContent = text;
+                if (days === 0) {
+                    first = 'Hours';
+                    second = 'Away';
+                } else if (days === 1) {
+                    first = 'One more';
+                    second = 'Day';
+                } else {
+                    first = sentenceCase(inWords(days));
+                    second = 'Days';
+                }
+
+                const combined = `${first}|${second}`;
+                if (combined === lastHeadline) return;
+                lastHeadline = combined;
+
+                el.headline.children[0].textContent = first;
+                el.headline.children[1].textContent = second;
+            }
+
+            /** Swaps a value in and animates it, but only when it actually changed. */
+            function setValue(node, value) {
+                if (node.textContent === value) return;
+                node.textContent = value;
+                node.classList.remove('is-ticking');
+                void node.offsetWidth;   // force a reflow so the animation restarts
+                node.classList.add('is-ticking');
             }
 
             function tick() {
@@ -614,10 +905,10 @@
 
                 const days = Math.floor(remaining / MS_PER_DAY);
                 setHeadline(days);
-                el.days.textContent = pad(days);
-                el.hours.textContent = pad(Math.floor((remaining % MS_PER_DAY) / MS_PER_HOUR));
-                el.minutes.textContent = pad(Math.floor((remaining % MS_PER_HOUR) / MS_PER_MINUTE));
-                el.seconds.textContent = pad(Math.floor((remaining % MS_PER_MINUTE) / MS_PER_SECOND));
+                setValue(el.days, pad(days));
+                setValue(el.hours, pad(Math.floor((remaining % MS_PER_DAY) / MS_PER_HOUR)));
+                setValue(el.minutes, pad(Math.floor((remaining % MS_PER_HOUR) / MS_PER_MINUTE)));
+                setValue(el.seconds, pad(Math.floor((remaining % MS_PER_MINUTE) / MS_PER_SECOND)));
             }
 
             /* ------------------------------------------------------------------
@@ -657,7 +948,7 @@
             }
 
             async function discoverPhotos() {
-                const named = await Promise.all(PHOTO_NAMES.map(findPhoto));
+                const named = await Promise.all(PHOTO_NAMES.map((name) => findPhoto(name)));
                 const numbered = [];
 
                 for (let start = 1; start <= PHOTO_LIMIT; start += PHOTO_BATCH) {
@@ -666,7 +957,7 @@
                         batch.push(String(n));
                     }
 
-                    const found = await Promise.all(batch.map(findPhoto));
+                    const found = await Promise.all(batch.map((name) => findPhoto(name)));
                     numbered.push(...found);
 
                     // Nothing at all in this stretch — assume we're past the last photo.
@@ -681,36 +972,47 @@
                 const listed = Array.isArray(window.ALEX_PHOTOS) ? window.ALEX_PHOTOS : [];
 
                 if (listed.length > 0) {
-                    const usable = (await Promise.all(listed.map(tryLoad))).filter(Boolean);
+                    const checked = await Promise.all(listed.map((src) => tryLoad(src)));
+                    const usable = checked.filter(Boolean);
                     if (usable.length > 0) return usable;
                 }
 
                 return discoverPhotos();
             }
 
-            function buildStrip(sources) {
+            function buildCollage(sources) {
                 if (sources.length === 0) return;
 
-                const set = document.createElement('div');
-                set.className = 'strip-set';
+                const fragment = document.createDocumentFragment();
 
                 sources.forEach((src, index) => {
+                    const frame = document.createElement('figure');
+                    frame.className = 'snap rise';
+
+                    // Hand-dropped angle, and every so often a wide frame for rhythm.
+                    const tilt = (Math.random() * 2 - 1) * MAX_TILT_DEG;
+                    frame.style.setProperty('--tilt', `${tilt.toFixed(2)}deg`);
+                    if (Math.random() < WIDE_FRAME_CHANCE) frame.classList.add('is-wide');
+
                     const img = document.createElement('img');
                     img.src = src;
                     img.alt = `Photo ${index + 1} of Alex`;
-                    set.appendChild(img);
+                    img.loading = index < 4 ? 'eager' : 'lazy';
+
+                    const caption = document.createElement('figcaption');
+                    caption.className = 'snap-caption';
+                    caption.textContent = `No. ${pad(index + 1)}`;
+
+                    frame.append(img, caption);
+                    fragment.appendChild(frame);
                 });
 
-                // The copy exists only to make the loop seamless, so hide it from
-                // screen readers rather than reading every photo out twice.
-                const copy = set.cloneNode(true);
-                copy.setAttribute('aria-hidden', 'true');
-                copy.querySelectorAll('img').forEach((img) => { img.alt = ''; });
+                el.collage.appendChild(fragment);
+                el.photoCount.textContent = `${sources.length} photos`;
+                el.gallery.hidden = false;
 
-                el.stripTrack.append(set, copy);
-                // Scale the duration to the count so the pace stays the same either way.
-                el.stripTrack.style.animationDuration = `${sources.length * SECONDS_PER_PHOTO}s`;
-                el.strip.hidden = false;
+                // The frames were added after the first pass, so watch them now.
+                el.collage.querySelectorAll('.rise').forEach((node) => watcher.observe(node));
             }
 
             /* ------------------------------------------------------------------
@@ -729,7 +1031,6 @@
                     piece.style.backgroundColor =
                         CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
                     piece.style.left = `${Math.random() * 100}%`;
-                    piece.style.opacity = String(0.35 + Math.random() * 0.55);
                     piece.style.transitionDelay = `${Math.random() * 1.5}s`;
                     pieces.push(piece);
                     fragment.appendChild(piece);
@@ -740,8 +1041,10 @@
                 // Let the browser paint the starting position before transitioning.
                 requestAnimationFrame(() => requestAnimationFrame(() => {
                     for (const piece of pieces) {
-                        const drift = (Math.random() - 0.5) * 160;
-                        piece.style.transform = `translate(${drift}px, 105vh)`;
+                        const drift = (Math.random() - 0.5) * 220;
+                        const spin = Math.random() * 900 - 450;
+                        piece.style.transform =
+                            `translate(${drift}px, 105vh) rotate(${spin}deg)`;
                         piece.style.opacity = '0';
                     }
                 }));
@@ -778,12 +1081,31 @@
             }
 
             /* ------------------------------------------------------------------
+             * Entrances
+             * ---------------------------------------------------------------- */
+
+            const canObserve = typeof IntersectionObserver === 'function';
+
+            const watcher = canObserve
+                ? new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (!entry.isIntersecting) continue;
+                        entry.target.classList.add('is-in');
+                        watcher.unobserve(entry.target);
+                    }
+                }, { rootMargin: '0px 0px -8% 0px' })
+                // No observer available: show everything straight away.
+                : { observe: (node) => node.classList.add('is-in'), unobserve: () => {} };
+
+            /* ------------------------------------------------------------------
              * Start
              * ---------------------------------------------------------------- */
 
             const target = nextBirthday(new Date());
-            el.subhead.textContent = `Until ${formatDate(target)}`;
-            el.colophon.textContent = `For Alex · ${formatDate(target, { year: 'numeric' })}`;
+            el.subhead.textContent = `until ${formatDate(target)}`;
+            el.dateline.textContent = formatDate(target, { year: 'numeric' });
+            el.colophon.textContent =
+                `For Alex · ${formatDate(target, { year: 'numeric' })} · Made with cats in mind`;
 
             tick();
             rotatePun();
@@ -792,7 +1114,11 @@
             setInterval(rotatePun, PUN_INTERVAL_MS);
             el.aboutToggle.addEventListener('click', revealFact);
 
-            collectPhotos().then(buildStrip);
+            document.querySelectorAll('.rise').forEach((node) => watcher.observe(node));
+
+            collectPhotos().then((photos) => {
+                buildCollage(SHUFFLE_PHOTOS ? shuffle(photos) : photos);
+            });
         })();
     </script>
 </body>
