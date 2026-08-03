@@ -3,555 +3,797 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🐱 Purrthday Countdown! 🎂</title>
+    <meta name="description" content="A countdown to Alex's birthday on August 20.">
+    <meta name="color-scheme" content="dark">
+    <title>For Alex — August 20</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            /* Warm dark ground, pulled from the string lights and stage glow in the photos */
+            --ink:        #16111a;
+            --ink-soft:   #1e1822;
+            --paper:      #f2e9df;
+            --muted:      #a2919c;
+            --amber:      #e8a13a;
+            --rose:       #d4566f;
+            --rule:       rgba(242, 233, 223, 0.14);
+            --rule-faint: rgba(242, 233, 223, 0.07);
+
+            --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+            --sans:  system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+            --measure: 40rem;
+            --strip-height: 200px;
         }
 
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        [hidden] { display: none !important; }
+
+        html { -webkit-text-size-adjust: 100%; }
+
         body {
-            font-family: 'Comic Sans MS', cursive, sans-serif;
-            background: linear-gradient(45deg, #ff6b9d, #feca57, #48dbfb, #ff9ff3);
-            background-size: 400% 400%;
-            animation: crazyGradient 10s ease infinite;
             min-height: 100vh;
+            background-color: var(--ink);
+            /* Two static glows give the flat colour some depth — no animated gradient */
+            background-image:
+                radial-gradient(80ch 55ch at 50% -10%, rgba(232, 161, 58, 0.13), transparent 70%),
+                radial-gradient(70ch 50ch at 108% 105%, rgba(212, 86, 111, 0.12), transparent 70%);
+            background-attachment: fixed;
+            color: var(--paper);
+            font-family: var(--sans);
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Fine grain, so the flat areas read as printed rather than rendered */
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: var(--measure);
+            margin-inline: auto;
+            padding: clamp(3rem, 9vw, 6.5rem) clamp(1.4rem, 5vw, 2.5rem) clamp(3rem, 7vw, 5rem);
+        }
+
+        /* ---------- Masthead ---------- */
+
+        .masthead {
             display: flex;
             flex-direction: column;
             align-items: center;
-            overflow-x: hidden;
-            position: relative;
+            gap: 1.1rem;
         }
 
-        @keyframes crazyGradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        .mark {
+            width: 40px;
+            height: 26px;
+            color: var(--amber);
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
-        /* Floating cat emojis */
-        .floating-cats {
-            position: fixed;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 1;
+        .mark .solid {
+            fill: currentColor;
+            stroke: none;
         }
 
-        .cat-emoji {
-            position: absolute;
-            font-size: 30px;
-            animation: float 15s infinite linear;
-            opacity: 0.7;
-        }
-
-        @keyframes float {
-            from {
-                transform: translateY(100vh) rotate(0deg);
-            }
-            to {
-                transform: translateY(-100px) rotate(360deg);
-            }
-        }
-
-        /* Main container */
-        .container {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 30px;
-            padding: 40px;
-            margin: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            text-align: center;
-            max-width: 600px;
-            position: relative;
-            z-index: 10;
-            animation: bounce 2s ease-in-out infinite;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        h1 {
-            color: #ff6b9d;
-            font-size: 3em;
-            margin-bottom: 20px;
-            text-shadow: 3px 3px 0px #feca57;
-            animation: wiggle 1s ease-in-out infinite;
-        }
-
-        @keyframes wiggle {
-            0%, 100% { transform: rotate(-3deg); }
-            50% { transform: rotate(3deg); }
-        }
-
-        .countdown {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin: 30px 0;
-            flex-wrap: wrap;
-        }
-
-        .time-unit {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 15px;
-            min-width: 80px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-            transform: scale(1);
-            transition: transform 0.3s;
-        }
-
-        .time-unit:hover {
-            transform: scale(1.1) rotate(5deg);
-        }
-
-        .number {
-            font-size: 2.5em;
-            font-weight: bold;
-            display: block;
-        }
-
-        .label {
-            font-size: 0.9em;
+        .eyebrow {
+            font-size: 0.7rem;
             text-transform: uppercase;
-            margin-top: 5px;
+            letter-spacing: 0.42em;
+            /* letter-spacing adds a trailing gap; nudge back so it reads centred */
+            text-indent: 0.42em;
+            color: var(--amber);
         }
 
-        /* Photo carousel */
-        .photo-carousel {
-            width: 100%;
-            height: 150px;
-            margin: 30px 0;
-            position: relative;
-            overflow: hidden;
-            border-radius: 15px;
-            background: rgba(255, 255, 255, 0.5);
-        }
+        /* ---------- Lede ---------- */
 
-        .photo-track {
-            display: flex;
-            animation: scroll 20s linear infinite;
-            gap: 20px;
-        }
-
-        @keyframes scroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        .photo-track img {
-            height: 130px;
-            width: auto;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            object-fit: cover;
-        }
-
-        /* Cat puns */
-        .cat-pun {
-            font-size: 1.5em;
-            color: #764ba2;
-            margin: 20px 0;
-            font-style: italic;
-            animation: fadeInOut 4s infinite;
-        }
-
-        @keyframes fadeInOut {
-            0%, 100% { opacity: 0.5; }
-            50% { opacity: 1; }
-        }
-
-        /* Birthday message */
-        .birthday-message {
-            font-size: 1.2em;
-            color: #ff6b9d;
-            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-top: 20px;
-        }
-
-        /* Whiskers decoration */
-        .whiskers {
-            position: absolute;
-            width: 100px;
-            height: 2px;
-            background: #333;
-            top: 50%;
-        }
-
-        .whiskers-left {
-            left: -50px;
-            transform: rotate(10deg);
-        }
-
-        .whiskers-right {
-            right: -50px;
-            transform: rotate(-10deg);
-        }
-
-        /* Paw prints */
-        .paw {
-            position: fixed;
-            font-size: 40px;
-            opacity: 0.3;
-            animation: pawWalk 20s infinite linear;
-        }
-
-        @keyframes pawWalk {
-            from { transform: translateX(-100px) rotate(0deg); }
-            to { transform: translateX(calc(100vw + 100px)) rotate(720deg); }
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            h1 { font-size: 2em; }
-            .number { font-size: 2em; }
-            .container { padding: 20px; }
-        }
-
-        /* Alex Card Styles */
-        .alex-card {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 30px;
-            padding: 30px;
-            margin: 20px auto;
-            max-width: 600px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            position: relative;
-            z-index: 10;
-            transition: all 0.3s ease;
-        }
-
-        .card-header {
-            cursor: pointer;
+        .lede {
+            margin-top: clamp(2.5rem, 7vw, 4rem);
             text-align: center;
-            padding: 10px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 20px;
-            transition: transform 0.3s;
         }
 
-        .card-header:hover {
-            transform: scale(1.02);
+        .headline {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: clamp(2.7rem, 10vw, 5rem);
+            line-height: 1.02;
+            letter-spacing: -0.022em;
+            text-wrap: balance;
         }
 
-        .card-header h2 {
-            color: white;
-            margin: 0;
-            font-size: 1.8em;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        .subhead {
+            margin-top: 1.1rem;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.24em;
+            text-indent: 0.24em;
+            color: var(--muted);
         }
 
-        .card-toggle {
+        /* ---------- Clock ---------- */
+
+        .clock {
+            margin-top: clamp(2.75rem, 7vw, 4rem);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid var(--rule);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .unit {
+            padding: clamp(1.2rem, 3.5vw, 1.9rem) 0.35rem;
+            text-align: center;
+        }
+
+        .unit + .unit {
+            border-left: 1px solid var(--rule-faint);
+        }
+
+        .unit-value {
             display: block;
-            color: white;
-            font-size: 1em;
-            margin-top: 10px;
-            animation: pulse 2s infinite;
+            font-family: var(--serif);
+            font-size: clamp(1.9rem, 7vw, 3.1rem);
+            line-height: 1;
+            font-variant-numeric: lining-nums tabular-nums;
+            font-feature-settings: 'tnum' 1, 'lnum' 1;
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 0.7; }
-            50% { opacity: 1; }
+        .unit-name {
+            display: block;
+            margin-top: 0.75rem;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            text-indent: 0.2em;
+            color: var(--muted);
         }
 
-        .card-content {
-            max-height: 0;
+        .today {
+            padding: clamp(2rem, 6vw, 3rem) 1rem;
+            text-align: center;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: clamp(1.3rem, 4.5vw, 1.9rem);
+            color: var(--amber);
+            border-top: 1px solid var(--rule);
+            border-bottom: 1px solid var(--rule);
+            margin-top: clamp(2.75rem, 7vw, 4rem);
+        }
+
+        /* ---------- Photo strip ---------- */
+
+        .strip {
+            margin-top: clamp(2.5rem, 7vw, 3.75rem);
             overflow: hidden;
-            transition: max-height 0.5s ease-out, padding 0.5s ease-out;
-            padding: 0;
+            /* Fade the ends so photos enter and leave rather than getting chopped */
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
         }
 
-        .card-content.show {
-            max-height: 300px;
-            padding: 30px 10px;
+        .strip-track {
+            display: flex;
+            width: max-content;
+            animation: drift linear infinite;
         }
 
-        .trait-display {
+        .strip:hover .strip-track,
+        .strip:focus-within .strip-track {
+            animation-play-state: paused;
+        }
+
+        /* Two identical sets sit side by side, each with a trailing gap, so a
+           shift of exactly half the track width loops without a seam. */
+        .strip-set {
+            display: flex;
+            gap: 14px;
+            padding-right: 14px;
+        }
+
+        @keyframes drift {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+
+        .strip img {
+            height: var(--strip-height);
+            width: auto;
+            display: block;
+            border-radius: 2px;
+            /* A hairline instead of a drop shadow — reads like a printed edge */
+            box-shadow: 0 0 0 1px rgba(242, 233, 223, 0.16), 0 12px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        /* ---------- Pun ---------- */
+
+        .pun {
+            margin-top: clamp(2.5rem, 7vw, 3.75rem);
             text-align: center;
-            padding: 10px;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: clamp(1.05rem, 3vw, 1.3rem);
+            color: var(--muted);
+            text-wrap: balance;
         }
 
-        .trait-item {
-            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            padding: 30px;
-            border-radius: 20px;
+        .pun::before { content: '\201C'; }
+        .pun::after  { content: '\201D'; }
+
+        /* ---------- More about Alex ---------- */
+
+        .about {
+            margin-top: clamp(3rem, 8vw, 4.5rem);
+            border: 1px solid var(--rule);
+            border-radius: 3px;
+            padding: clamp(1.6rem, 5vw, 2.4rem);
             text-align: center;
-            font-size: 1.4em;
-            font-weight: bold;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            transform: scale(0);
-            opacity: 0;
-            animation: popIn 0.5s forwards;
-            display: inline-block;
-            max-width: 100%;
         }
 
-        @keyframes popIn {
-            0% {
-                transform: scale(0) rotate(-180deg);
-                opacity: 0;
+        .about-title {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: 1.35rem;
+            letter-spacing: -0.01em;
+        }
+
+        .about-toggle {
+            margin-top: 1.1rem;
+            padding: 0.55rem 0;
+            background: none;
+            border: none;
+            border-bottom: 1px solid var(--amber);
+            color: var(--amber);
+            font-family: var(--sans);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            text-indent: 0.22em;
+            cursor: pointer;
+            transition: color 0.25s, border-color 0.25s;
+        }
+
+        .about-toggle:hover,
+        .about-toggle:focus-visible {
+            color: var(--paper);
+            border-color: var(--paper);
+        }
+
+        /* 0fr -> 1fr expands to the real content height, whatever its length */
+        .about-panel {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.45s ease;
+        }
+
+        .about-panel.is-open {
+            grid-template-rows: 1fr;
+        }
+
+        .about-panel > div {
+            overflow: hidden;
+        }
+
+        .fact {
+            margin: 1.75rem auto 0;
+            padding-left: 1.15rem;
+            max-width: 34ch;
+            border-left: 2px solid var(--rose);
+            font-family: var(--serif);
+            font-size: clamp(1.1rem, 3.2vw, 1.35rem);
+            line-height: 1.45;
+            text-align: left;
+            text-wrap: pretty;
+            animation: rise 0.45s ease both;
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(7px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- Colophon ---------- */
+
+        .colophon {
+            margin-top: clamp(3rem, 8vw, 4.5rem);
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--rule-faint);
+            text-align: center;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            text-indent: 0.22em;
+            color: var(--muted);
+        }
+
+        /* ---------- Confetti ---------- */
+
+        .confetti {
+            position: fixed;
+            top: -12px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 50;
+            transition: transform 4.5s cubic-bezier(0.3, 0, 0.7, 1), opacity 4.5s ease-in;
+        }
+
+        /* ---------- Focus ---------- */
+
+        :focus-visible {
+            outline: 2px solid var(--amber);
+            outline-offset: 3px;
+        }
+
+        /* ---------- Narrow screens ---------- */
+
+        @media (max-width: 30rem) {
+            :root { --strip-height: 150px; }
+
+            .clock {
+                grid-template-columns: repeat(2, 1fr);
             }
-            50% {
-                transform: scale(1.1) rotate(10deg);
+
+            /* With two per row the third cell starts a new row — reset its divider
+               and draw the horizontal one instead */
+            .unit:nth-child(odd) { border-left: none; }
+            .unit:nth-child(n + 3) { border-top: 1px solid var(--rule-faint); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
             }
-            100% {
-                transform: scale(1) rotate(0deg);
-                opacity: 1;
+
+            /* The strip stops drifting, so let it be scrolled by hand instead */
+            .strip {
+                overflow-x: auto;
+                -webkit-mask-image: none;
+                mask-image: none;
             }
-        }
-
-        .trait-item:hover {
-            transform: scale(1.05) rotate(2deg);
-            transition: transform 0.3s;
-        }
-
-        .trait-emoji {
-            font-size: 1.5em;
-            margin: 0 10px;
-            display: inline-block;
-            animation: dancingEmoji 1s ease-in-out infinite;
-        }
-
-        @keyframes dancingEmoji {
-            0%, 100% { transform: rotate(-10deg); }
-            50% { transform: rotate(10deg); }
         }
     </style>
 </head>
 <body>
-    <!-- Floating cat emojis background -->
-    <div class="floating-cats" id="floatingCats"></div>
+    <div class="grain" aria-hidden="true"></div>
 
-    <!-- Paw prints walking across -->
-    <div class="paw" style="bottom: 20%; animation-delay: 0s;">🐾</div>
-    <div class="paw" style="bottom: 40%; animation-delay: 5s;">🐾</div>
-    <div class="paw" style="bottom: 60%; animation-delay: 10s;">🐾</div>
-    <div class="paw" style="bottom: 80%; animation-delay: 15s;">🐾</div>
+    <main class="page">
+        <header class="masthead">
+            <svg class="mark" viewBox="0 0 40 26" aria-hidden="true">
+                <path d="M7 12.5V3.2l7.2 5.1" />
+                <path d="M33 12.5V3.2l-7.2 5.1" />
+                <path d="M7 12.5c0 7 5.9 10.9 13 10.9s13-3.9 13-10.9" />
+                <circle class="solid" cx="15.2" cy="13.4" r="1.05" />
+                <circle class="solid" cx="24.8" cy="13.4" r="1.05" />
+                <path d="M18.5 16.9 20 18.1l1.5-1.2" />
+            </svg>
+            <p class="eyebrow">For Alex</p>
+        </header>
 
-    <div class="container">
-        <div class="whiskers whiskers-left"></div>
-        <div class="whiskers whiskers-right"></div>
-        
-        <h1>🎉 PURRTHDAY COUNTDOWN! 🐱</h1>
-        
-        <div class="cat-pun" id="catPun">Loading pawsome pun...</div>
-        
-        <div class="countdown">
-            <div class="time-unit">
-                <span class="number" id="hours">00</span>
-                <span class="label">Hours</span>
-            </div>
-            <div class="time-unit">
-                <span class="number" id="minutes">00</span>
-                <span class="label">Minutes</span>
-            </div>
-            <div class="time-unit">
-                <span class="number" id="seconds">00</span>
-                <span class="label">Seconds</span>
-            </div>
-        </div>
+        <section class="lede">
+            <h1 class="headline" id="headline">Counting down</h1>
+            <p class="subhead" id="subhead">Until August 20</p>
+        </section>
 
-        <!-- Photo carousel -->
-        <div class="photo-carousel">
-            <div class="photo-track" id="photoTrack">
-                <!-- Photos will be duplicated for infinite scroll -->
-                <img src="first.jpeg" alt="Memory 1">
-                <img src="second.jpeg" alt="Memory 2">
-                <img src="third.jpeg" alt="Memory 3">
-                <img src="fourth.jpeg" alt="Memory 4">
-                <img src="fifth.jpeg" alt="Memory 5">
-                <!-- Duplicate for seamless loop -->
-                <img src="first.jpeg" alt="Memory 1">
-                <img src="second.jpeg" alt="Memory 2">
-                <img src="third.jpeg" alt="Memory 3">
-                <img src="fourth.jpeg" alt="Memory 4">
-                <img src="fifth.jpeg" alt="Memory 5">
+        <section class="clock" id="clock">
+            <div class="unit">
+                <span class="unit-value" id="days">00</span>
+                <span class="unit-name">Days</span>
             </div>
-        </div>
-
-        <div class="birthday-message">
-            🎂 Get ready for the most PAW-SOME birthday ever! 🎈
-        </div>
-    </div>
-
-    <!-- More About Alex Card -->
-    <div class="alex-card" id="alexCard">
-        <div class="card-header" onclick="showRandomTrait()">
-            <h2>✨ More about Alex ✨</h2>
-            <span class="card-toggle" id="cardToggle">👇 Click to reveal a fun fact! 👇</span>
-        </div>
-        <div class="card-content" id="cardContent">
-            <div class="trait-display" id="traitDisplay">
-                <!-- Single trait will be shown here -->
+            <div class="unit">
+                <span class="unit-value" id="hours">00</span>
+                <span class="unit-name">Hours</span>
             </div>
-        </div>
-    </div>
+            <div class="unit">
+                <span class="unit-value" id="minutes">00</span>
+                <span class="unit-name">Minutes</span>
+            </div>
+            <div class="unit">
+                <span class="unit-value" id="seconds">00</span>
+                <span class="unit-name">Seconds</span>
+            </div>
+        </section>
+
+        <p class="today" id="today" hidden>The day is here.</p>
+
+        <figure class="strip" id="strip" hidden>
+            <div class="strip-track" id="stripTrack"></div>
+        </figure>
+
+        <p class="pun" id="pun">You&rsquo;re the cat&rsquo;s meow.</p>
+
+        <section class="about">
+            <h2 class="about-title">More about Alex</h2>
+            <button type="button" class="about-toggle" id="aboutToggle"
+                    aria-expanded="false" aria-controls="aboutPanel">Reveal a fact</button>
+            <div class="about-panel" id="aboutPanel">
+                <div>
+                    <blockquote class="fact" id="fact" lang="fil"></blockquote>
+                </div>
+            </div>
+        </section>
+
+        <footer class="colophon" id="colophon">August 20</footer>
+    </main>
+
+    <!-- The list of photos, written by update-photos. Absent is fine: the page
+         falls back to guessing numbered filenames. -->
+    <script src="photos.js"></script>
 
     <script>
-        // Set birthday to tomorrow at midnight
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        tomorrow.setHours(0, 0, 0, 0);
+        (() => {
+            'use strict';
 
-        // Cat puns array
-        const catPuns = [
-            "You're PURR-fect in every way! 😸",
-            "Hope your birthday is CLAW-some! 🐾",
-            "You're the CAT's meow! 😻",
-            "Have a MEOW-velous birthday! 🎉",
-            "You're FUR-bulous! ✨",
-            "It's gonna be a PURR-ty! 🎊",
-            "You're absolutely CLAW-some! 💖",
-            "Time to PAW-ty! 🎈",
-            "You're KITTEN me with how awesome you are! 😹",
-            "FURR-ever young! 🌟"
-        ];
+            /* ------------------------------------------------------------------
+             * Configuration
+             * ---------------------------------------------------------------- */
 
-        let currentPunIndex = 0;
+            // Alex's birthday. Months are 0-indexed, so 7 is August.
+            const BIRTHDAY_MONTH = 7;
+            const BIRTHDAY_DAY = 20;
 
-        // Update countdown
-        function updateCountdown() {
-            const now = new Date();
-            const timeLeft = tomorrow - now;
+            // A page cannot list a folder, so photos come from photos.js — run
+            // update-photos after adding some. Failing that, we guess at numbered
+            // filenames (1.jpg, 2.png, ...) so the page still works on its own.
+            const PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif'];
+            const PHOTO_NAMES = ['first', 'second', 'third', 'fourth', 'fifth'];
+            const PHOTO_LIMIT = 24;   // highest number we look for
+            const PHOTO_BATCH = 8;    // probed in parallel; we stop after an empty batch
+            const SECONDS_PER_PHOTO = 6;
 
-            if (timeLeft <= 0) {
-                document.querySelector('h1').innerHTML = "🎉 HAPPY PURRTHDAY! 🎂";
-                document.querySelector('.countdown').innerHTML = 
-                    '<div style="font-size: 3em; color: #ff6b9d;">IT\'S YOUR SPECIAL DAY! 🐱🎈</div>';
-                document.querySelector('.cat-pun').innerHTML = "Time to celebrate, birthday cat! 🎊";
-                confetti();
-                return;
+            const PUN_INTERVAL_MS = 7000;
+            const CONFETTI_COUNT = 70;
+            const CONFETTI_LIFETIME_MS = 5000;
+            const CONFETTI_COLORS = ['#e8a13a', '#d4566f', '#f2e9df'];
+
+            const MS_PER_SECOND = 1000;
+            const MS_PER_MINUTE = 60 * MS_PER_SECOND;
+            const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+            const MS_PER_DAY = 24 * MS_PER_HOUR;
+
+            const PUNS = [
+                'You’re purr-fect in every way.',
+                'Here’s hoping the whole day is claw-some.',
+                'You’re the cat’s meow.',
+                'Have a meow-velous one.',
+                'You are, and remain, fur-bulous.',
+                'It’s going to be a purr-ty.',
+                'Time to paw-ty.',
+                'You’re kitten me with how good you are at this.',
+                'Fur-ever young.'
+            ];
+
+            // Alex's own words. Left exactly as written.
+            const FACTS = [
+                'Grabe malasing!',
+                'Ang ingay ng bunganga, CHAROOT AHAHA!',
+                'Very once call away. NAOL!',
+                'Pinaka pogi sa Encanto, SHEEEEEEEEEESHH',
+                'Natutulog sa inumanaaaan, GRABEEEEEEEEEEEEE',
+                'Nag pra-practice sa Rank sa ML, BAKET GANON?!',
+                'Ayaw mag-birthday mamaya HUHU',
+                'FUR PARENT, pinaka poging anak si YAMATE KUDASAI'
+            ];
+
+            /* ------------------------------------------------------------------
+             * Helpers
+             * ---------------------------------------------------------------- */
+
+            const $ = (id) => document.getElementById(id);
+            const pad = (value) => String(value).padStart(2, '0');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            const el = {
+                headline: $('headline'),
+                subhead: $('subhead'),
+                clock: $('clock'),
+                today: $('today'),
+                days: $('days'),
+                hours: $('hours'),
+                minutes: $('minutes'),
+                seconds: $('seconds'),
+                strip: $('strip'),
+                stripTrack: $('stripTrack'),
+                pun: $('pun'),
+                aboutToggle: $('aboutToggle'),
+                aboutPanel: $('aboutPanel'),
+                fact: $('fact'),
+                colophon: $('colophon')
+            };
+
+            const ONES = [
+                'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
+                'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen',
+                'sixteen', 'seventeen', 'eighteen', 'nineteen'
+            ];
+            const TENS = [
+                '', '', 'twenty', 'thirty', 'forty', 'fifty',
+                'sixty', 'seventy', 'eighty', 'ninety'
+            ];
+
+            /** Spells a number out, so the headline reads like a sentence. */
+            function inWords(n) {
+                if (n < 20) return ONES[n];
+                if (n < 100) {
+                    const tens = TENS[Math.floor(n / 10)];
+                    const ones = n % 10;
+                    return ones ? `${tens}-${ONES[ones]}` : tens;
+                }
+                const hundreds = `${ONES[Math.floor(n / 100)]} hundred`;
+                const rest = n % 100;
+                return rest ? `${hundreds} and ${inWords(rest)}` : hundreds;
             }
 
-            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
-            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            const sentenceCase = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
-            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
-        }
+            /* ------------------------------------------------------------------
+             * Countdown
+             * ---------------------------------------------------------------- */
 
-        // Rotate cat puns
-        function rotatePuns() {
-            document.getElementById('catPun').textContent = catPuns[currentPunIndex];
-            currentPunIndex = (currentPunIndex + 1) % catPuns.length;
-        }
-
-        // Create floating cat emojis
-        function createFloatingCats() {
-            const container = document.getElementById('floatingCats');
-            const catEmojis = ['😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾', '🐱'];
-            
-            for (let i = 0; i < 15; i++) {
-                const cat = document.createElement('div');
-                cat.className = 'cat-emoji';
-                cat.textContent = catEmojis[Math.floor(Math.random() * catEmojis.length)];
-                cat.style.left = Math.random() * 100 + '%';
-                cat.style.animationDelay = Math.random() * 15 + 's';
-                cat.style.animationDuration = (15 + Math.random() * 10) + 's';
-                container.appendChild(cat);
+            /**
+             * The next August 20 at midnight. The day belongs to Alex in full, so
+             * we only roll over to next year once it is completely behind us.
+             */
+            function nextBirthday(now) {
+                const target = new Date(now.getFullYear(), BIRTHDAY_MONTH, BIRTHDAY_DAY);
+                if (now.getTime() - target.getTime() >= MS_PER_DAY) {
+                    target.setFullYear(target.getFullYear() + 1);
+                }
+                return target;
             }
-        }
 
-        // Confetti effect for birthday
-        function confetti() {
-            const colors = ['#ff6b9d', '#feca57', '#48dbfb', '#ff9ff3', '#fd79a8'];
-            for (let i = 0; i < 100; i++) {
-                const confettiPiece = document.createElement('div');
-                confettiPiece.style.position = 'fixed';
-                confettiPiece.style.width = '10px';
-                confettiPiece.style.height = '10px';
-                confettiPiece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                confettiPiece.style.left = Math.random() * 100 + '%';
-                confettiPiece.style.top = '-10px';
-                confettiPiece.style.opacity = Math.random();
-                confettiPiece.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
-                confettiPiece.style.transition = 'all 3s ease-out';
-                document.body.appendChild(confettiPiece);
-                
+            // Fixed to en-US so the date matches the English copy around it.
+            const formatDate = (date, options) =>
+                new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', ...options })
+                    .format(date);
+
+            let isBirthday = false;
+            let lastHeadline = '';
+
+            function setBirthdayMode(on, target) {
+                if (isBirthday === on) return;
+                isBirthday = on;
+
+                el.clock.hidden = on;
+                el.today.hidden = !on;
+
+                if (on) {
+                    lastHeadline = '';
+                    el.headline.textContent = 'Happy birthday, Alex.';
+                    el.subhead.textContent = formatDate(target);
+                    el.pun.textContent = 'Many happy returns, from all of us.';
+                    dropConfetti();
+                } else {
+                    el.subhead.textContent = `Until ${formatDate(target)}`;
+                }
+            }
+
+            /** The headline only changes once a day, so don't touch the DOM every tick. */
+            function setHeadline(days) {
+                let text;
+                if (days === 0) text = 'Hours away';
+                else if (days === 1) text = 'One more day';
+                else text = `${sentenceCase(inWords(days))} days`;
+
+                if (text === lastHeadline) return;
+                lastHeadline = text;
+                el.headline.textContent = text;
+            }
+
+            function tick() {
+                const now = new Date();
+                const target = nextBirthday(now);
+                const remaining = target - now;
+
+                if (remaining <= 0) {
+                    setBirthdayMode(true, target);
+                    return;
+                }
+
+                setBirthdayMode(false, target);
+
+                const days = Math.floor(remaining / MS_PER_DAY);
+                setHeadline(days);
+                el.days.textContent = pad(days);
+                el.hours.textContent = pad(Math.floor((remaining % MS_PER_DAY) / MS_PER_HOUR));
+                el.minutes.textContent = pad(Math.floor((remaining % MS_PER_HOUR) / MS_PER_MINUTE));
+                el.seconds.textContent = pad(Math.floor((remaining % MS_PER_MINUTE) / MS_PER_SECOND));
+            }
+
+            /* ------------------------------------------------------------------
+             * Puns
+             * ---------------------------------------------------------------- */
+
+            let punIndex = Math.floor(Math.random() * PUNS.length);
+
+            function rotatePun() {
+                // Don't talk over the birthday greeting once the day arrives.
+                if (isBirthday) return;
+                el.pun.textContent = PUNS[punIndex];
+                punIndex = (punIndex + 1) % PUNS.length;
+            }
+
+            /* ------------------------------------------------------------------
+             * Photos
+             * ---------------------------------------------------------------- */
+
+            /** Resolves to the src if the browser could decode it, otherwise null. */
+            function tryLoad(src) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => resolve(src);
+                    img.onerror = () => resolve(null);
+                    img.src = src;
+                });
+            }
+
+            /** Tries each extension in turn and returns the first that exists. */
+            async function findPhoto(basename) {
+                for (const extension of PHOTO_EXTENSIONS) {
+                    const src = await tryLoad(`${basename}.${extension}`);
+                    if (src) return src;
+                }
+                return null;
+            }
+
+            async function discoverPhotos() {
+                const named = await Promise.all(PHOTO_NAMES.map(findPhoto));
+                const numbered = [];
+
+                for (let start = 1; start <= PHOTO_LIMIT; start += PHOTO_BATCH) {
+                    const batch = [];
+                    for (let n = start; n < start + PHOTO_BATCH && n <= PHOTO_LIMIT; n++) {
+                        batch.push(String(n));
+                    }
+
+                    const found = await Promise.all(batch.map(findPhoto));
+                    numbered.push(...found);
+
+                    // Nothing at all in this stretch — assume we're past the last photo.
+                    if (found.every((src) => src === null)) break;
+                }
+
+                return [...named, ...numbered].filter(Boolean);
+            }
+
+            /** Prefer the generated list; fall back to guessing if it's missing or stale. */
+            async function collectPhotos() {
+                const listed = Array.isArray(window.ALEX_PHOTOS) ? window.ALEX_PHOTOS : [];
+
+                if (listed.length > 0) {
+                    const usable = (await Promise.all(listed.map(tryLoad))).filter(Boolean);
+                    if (usable.length > 0) return usable;
+                }
+
+                return discoverPhotos();
+            }
+
+            function buildStrip(sources) {
+                if (sources.length === 0) return;
+
+                const set = document.createElement('div');
+                set.className = 'strip-set';
+
+                sources.forEach((src, index) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.alt = `Photo ${index + 1} of Alex`;
+                    set.appendChild(img);
+                });
+
+                // The copy exists only to make the loop seamless, so hide it from
+                // screen readers rather than reading every photo out twice.
+                const copy = set.cloneNode(true);
+                copy.setAttribute('aria-hidden', 'true');
+                copy.querySelectorAll('img').forEach((img) => { img.alt = ''; });
+
+                el.stripTrack.append(set, copy);
+                // Scale the duration to the count so the pace stays the same either way.
+                el.stripTrack.style.animationDuration = `${sources.length * SECONDS_PER_PHOTO}s`;
+                el.strip.hidden = false;
+            }
+
+            /* ------------------------------------------------------------------
+             * Confetti
+             * ---------------------------------------------------------------- */
+
+            function dropConfetti() {
+                if (reducedMotion.matches) return;
+
+                const fragment = document.createDocumentFragment();
+                const pieces = [];
+
+                for (let i = 0; i < CONFETTI_COUNT; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'confetti';
+                    piece.style.backgroundColor =
+                        CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+                    piece.style.left = `${Math.random() * 100}%`;
+                    piece.style.opacity = String(0.35 + Math.random() * 0.55);
+                    piece.style.transitionDelay = `${Math.random() * 1.5}s`;
+                    pieces.push(piece);
+                    fragment.appendChild(piece);
+                }
+
+                document.body.appendChild(fragment);
+
+                // Let the browser paint the starting position before transitioning.
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    for (const piece of pieces) {
+                        const drift = (Math.random() - 0.5) * 160;
+                        piece.style.transform = `translate(${drift}px, 105vh)`;
+                        piece.style.opacity = '0';
+                    }
+                }));
+
                 setTimeout(() => {
-                    confettiPiece.style.top = '100vh';
-                    confettiPiece.style.transform = 'rotate(' + Math.random() * 720 + 'deg)';
-                    confettiPiece.style.opacity = '0';
-                }, 100);
-                
-                setTimeout(() => confettiPiece.remove(), 3000);
+                    for (const piece of pieces) piece.remove();
+                }, CONFETTI_LIFETIME_MS + 1500);
             }
-        }
 
-        // Initialize
-        createFloatingCats();
-        updateCountdown();
-        rotatePuns();
-        setInterval(updateCountdown, 1000);
-        setInterval(rotatePuns, 4000);
+            /* ------------------------------------------------------------------
+             * More about Alex
+             * ---------------------------------------------------------------- */
 
-        // Hard-coded traits (since local file reading can be tricky)
-        // You can update these traits directly in the code
-        const alexTraits = [
-            "Grabe malasing!",
-            "Ang ingay ng bunganga, CHAROOT AHAHA!",
-            "Very once call away. NAOL!",
-            "Pinaka pogi sa Encanto, SHEEEEEEEEEESHH",
-			"Natutulog sa inumanaaaan, GRABEEEEEEEEEEEEE",
-			"Nag pra-practice sa Rank sa ML, BAKET GANON?!",
-			"Ayaw mag-birthday mamaya HUHU",
-			"FUR PARENT, pinaka poging anak si YAMATE KUDASAI"
-        ];
+            let factIndex = -1;
 
-        let currentTraitIndex = -1;
-        let isCardOpen = false;
+            function revealFact() {
+                if (!el.aboutPanel.classList.contains('is-open')) {
+                    el.aboutPanel.classList.add('is-open');
+                    el.aboutToggle.setAttribute('aria-expanded', 'true');
+                    el.aboutToggle.textContent = 'Another one';
+                }
 
-        // Show random trait
-        function showRandomTrait() {
-            const content = document.getElementById('cardContent');
-            const display = document.getElementById('traitDisplay');
-            const toggle = document.getElementById('cardToggle');
-            const emojis = ['🌟', '💫', '✨', '🎉', '🎊', '🎈', '💖', '🔥', '😎', '🎯', '🎂', '🎸', '🚀', '🌈'];
-            
-            // If card is closed, open it
-            if (!isCardOpen) {
-                content.classList.add('show');
-                isCardOpen = true;
-                toggle.textContent = '👇 Click for another fun fact! 👇';
+                let next;
+                do {
+                    next = Math.floor(Math.random() * FACTS.length);
+                } while (next === factIndex && FACTS.length > 1);
+                factIndex = next;
+
+                el.fact.textContent = FACTS[factIndex];
+                // Restart the entrance animation on every reveal.
+                el.fact.style.animation = 'none';
+                void el.fact.offsetWidth;
+                el.fact.style.animation = '';
             }
-            
-            // Get a random trait (different from the current one)
-            let newIndex;
-            do {
-                newIndex = Math.floor(Math.random() * alexTraits.length);
-            } while (newIndex === currentTraitIndex && alexTraits.length > 1);
-            
-            currentTraitIndex = newIndex;
-            
-            // Get random emojis
-            const emoji1 = emojis[Math.floor(Math.random() * emojis.length)];
-            const emoji2 = emojis[Math.floor(Math.random() * emojis.length)];
-            
-            // Display the trait with animation
-            display.innerHTML = `
-                <div class="trait-item">
-                    <span class="trait-emoji">${emoji1}</span>
-                    ${alexTraits[currentTraitIndex]}
-                    <span class="trait-emoji">${emoji2}</span>
-                </div>
-            `;
-        }
 
-        // Alternative: If you want to try loading from a JavaScript file instead
-        // Create a file called traits.js with: const traitsFromFile = ["trait1", "trait2", ...];
-        // Then include it with: <script src="traits.js"></script>
+            /* ------------------------------------------------------------------
+             * Start
+             * ---------------------------------------------------------------- */
+
+            const target = nextBirthday(new Date());
+            el.subhead.textContent = `Until ${formatDate(target)}`;
+            el.colophon.textContent = `For Alex · ${formatDate(target, { year: 'numeric' })}`;
+
+            tick();
+            rotatePun();
+
+            setInterval(tick, MS_PER_SECOND);
+            setInterval(rotatePun, PUN_INTERVAL_MS);
+            el.aboutToggle.addEventListener('click', revealFact);
+
+            collectPhotos().then(buildStrip);
+        })();
     </script>
 </body>
 </html>
