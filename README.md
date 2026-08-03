@@ -5,35 +5,47 @@ dependencies — open `index.html` in a browser, or serve it from GitHub Pages.
 
 ## Adding photos
 
-1. Drop the pictures into this folder. Any name, any of these formats:
-   `.jpg` `.jpeg` `.png` `.webp` `.avif` `.gif`
-2. Double-click **`update-photos.bat`**.
-3. Refresh the page.
+**On the live site — drag, drop, push.**
 
-That's it. The filenames don't matter — leave them exactly as they came off your
-phone.
+```
+drop the photos in this folder  →  commit  →  push
+```
 
-**Why the extra step?** A page opened straight from disk, or hosted on GitHub
-Pages, has no way to list the contents of a folder. Nothing tells it that
-`IMG_4021.jpg` exists. So `update-photos` looks in the folder for you and writes
-the list into `photos.js`, which the page reads on load.
+Nothing else. Any filename, any of `.jpg` `.jpeg` `.png` `.webp` `.avif` `.gif`.
+Leave the names exactly as they came off your phone. The published page asks the
+GitHub API what's in the repo and shows whatever images it finds.
 
-### Order
+**Working offline or straight from disk?** Opened as a local file there's no repo
+to ask, so double-click **`update-photos.bat`** after adding photos and refresh.
+That writes the list into `photos.js`.
 
-Photos are shuffled on every visit, so the page looks a little different each
-time you open it.
+### How it actually finds them
 
-To pin them to a fixed order instead, set `SHUFFLE_PHOTOS = false` in
-`index.html` and arrange the lines in `photos.js` however you like. Re-running
-`update-photos` keeps that arrangement — it only drops photos you've deleted and
-appends ones you've added.
+A browser is not allowed to read a folder — `fetch('./')` is blocked on a local
+file, and GitHub Pages answers a directory request with `index.html` rather than
+a listing. So the page tries three things in order and uses the first that works:
 
-### If you'd rather not run anything
+| # | Method | When it works |
+| - | ------ | ------------- |
+| 1 | Asks the GitHub API for the repo's file list | Published site, public repo, online |
+| 2 | Reads `photos.js` | Anywhere, if `update-photos` has been run |
+| 3 | Guesses `1.jpg`, `2.png`, `3.webp` … | Last resort, no setup at all |
 
-The page falls back to guessing numbered filenames when `photos.js` is missing.
-Name the files `1.jpg`, `2.png`, `3.webp` … and they'll be found without the
-script. It stops looking after 8 numbers in a row come up empty, so don't leave
-gaps, and it gives up past 24.
+Method 3 stops after 8 numbers in a row come up empty, so don't leave gaps, and
+it gives up past 24.
+
+Method 1 is unauthenticated, so it's capped at 60 requests an hour per visitor.
+Past that it quietly falls through to method 2 — which is the main reason it's
+worth keeping `photos.js` committed even though you no longer need to run the
+script for the live site.
+
+### Shape and order
+
+Photos are shuffled on every visit, so the page looks different each time. Set
+`SHUFFLE_PHOTOS = false` in `index.html` to keep a fixed order instead.
+
+Each frame takes the shape of its own photo — a landscape shot gets a wide frame
+spanning two columns, a portrait gets a tall one. Nothing is cropped to fit.
 
 ## Editing the words
 

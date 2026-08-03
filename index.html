@@ -354,6 +354,8 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
             gap: clamp(1.1rem, 3vw, 2rem);
+            /* Frames keep their own height instead of stretching to match a row */
+            align-items: start;
         }
 
         /* Each photo sits in a paper frame, dropped at its own angle */
@@ -378,18 +380,16 @@
         .snap img {
             display: block;
             width: 100%;
-            aspect-ratio: 4 / 5;
+            /* Set per photo from its real dimensions, so a landscape shot gets a
+               landscape frame and nothing meaningful is cropped away */
+            aspect-ratio: var(--ratio, 4 / 5);
             object-fit: cover;
             background: var(--paper);
         }
 
-        /* A couple of frames run wide and short, so the grid isn't a chessboard */
+        /* Landscape photos take two columns rather than being squeezed into one */
         .snap.is-wide {
             grid-column: span 2;
-        }
-
-        .snap.is-wide img {
-            aspect-ratio: 16 / 10;
         }
 
         .snap-caption {
@@ -574,9 +574,8 @@
 
         @media (max-width: 34rem) {
             .ticker { grid-template-columns: repeat(2, 1fr); }
-            /* One wide frame per row is all that fits */
+            /* One column, so nothing can span two */
             .snap.is-wide { grid-column: span 1; }
-            .snap.is-wide img { aspect-ratio: 4 / 5; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -704,17 +703,27 @@
             const BIRTHDAY_MONTH = 7;
             const BIRTHDAY_DAY = 20;
 
-            // A page cannot list a folder, so photos come from photos.js — run
-            // update-photos after adding some. Failing that, we guess at numbered
-            // filenames (1.jpg, 2.png, ...) so the page still works on its own.
+            // A browser cannot read a folder, so the photo list is found three ways,
+            // in this order:
+            //   1. Ask GitHub what's in the repo. Works on the published site with
+            //      no setup at all - drop photos in, commit, push, done.
+            //   2. photos.js, written by update-photos. Works offline and locally.
+            //   3. Guess at numbered filenames (1.jpg, 2.png, ...) as a last resort.
             const PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif'];
+            const PHOTO_PATTERN = new RegExp(`\\.(${PHOTO_EXTENSIONS.join('|')})$`, 'i');
             const PHOTO_NAMES = ['first', 'second', 'third', 'fourth', 'fifth'];
             const PHOTO_LIMIT = 24;   // highest number we look for
             const PHOTO_BATCH = 8;    // probed in parallel; we stop after an empty batch
-            // Reshuffle on every visit. Set to false to use the photos.js order as-is.
+            // Reshuffle on every visit. Set to false to use the found order as-is.
             const SHUFFLE_PHOTOS = true;
             const MAX_TILT_DEG = 3.2;
-            const WIDE_FRAME_CHANCE = 0.25;
+            // Anything wider than this gets a two-column frame
+            const LANDSCAPE_RATIO = 1.15;
+            // Wide enough that no photo off a phone is ever cropped (they run from
+            // about 0.56 for a tall portrait to 2.25 for a panorama). This only
+            // catches genuinely absurd shapes that would wreck the layout.
+            const MIN_RATIO = 0.45;
+            const MAX_RATIO = 2.6;
 
             const PUN_INTERVAL_MS = 7000;
             const CONFETTI_COUNT = 90;
@@ -928,23 +937,70 @@
              * Photos
              * ---------------------------------------------------------------- */
 
-            /** Resolves to the src if the browser could decode it, otherwise null. */
+            /**
+             * Resolves to { src, width, height } if the browser could decode it,
+             * otherwise null. The dimensions are what let each frame take the shape
+             * of its own photo.
+             */
             function tryLoad(src) {
                 return new Promise((resolve) => {
                     const img = new Image();
-                    img.onload = () => resolve(src);
+                    img.onload = () => resolve({
+                        src,
+                        width: img.naturalWidth || 1,
+                        height: img.naturalHeight || 1
+                    });
                     img.onerror = () => resolve(null);
                     img.src = src;
                 });
             }
 
+            /** Loads a list of filenames, dropping any that aren't really there. */
+            async function measureAll(names) {
+                const loaded = await Promise.all(names.map((name) => tryLoad(name)));
+                return loaded.filter(Boolean);
+            }
+
             /** Tries each extension in turn and returns the first that exists. */
             async function findPhoto(basename) {
                 for (const extension of PHOTO_EXTENSIONS) {
-                    const src = await tryLoad(`${basename}.${extension}`);
-                    if (src) return src;
+                    const photo = await tryLoad(`${basename}.${extension}`);
+                    if (photo) return photo;
                 }
                 return null;
+            }
+
+            /**
+             * Asks the GitHub API what files sit next to this page. Only possible on
+             * a github.io host, and only for a public repo — returns null otherwise,
+             * which just moves us on to the next method.
+             */
+            async function listFromGitHub() {
+                const host = location.hostname.match(/^([\w-]+)\.github\.io$/i);
+                if (!host) return null;
+
+                const owner = host[1];
+                const firstSegment = location.pathname.split('/').filter(Boolean)[0];
+                const repo = firstSegment || `${owner}.github.io`;
+
+                try {
+                    const response = await fetch(
+                        `https://api.github.com/repos/${owner}/${repo}/contents/`,
+                        { headers: { Accept: 'application/vnd.github+json' } }
+                    );
+                    if (!response.ok) return null;
+
+                    const entries = await response.json();
+                    if (!Array.isArray(entries)) return null;
+
+                    return entries
+                        .filter((entry) => entry.type === 'file' && PHOTO_PATTERN.test(entry.name))
+                        .map((entry) => entry.name)
+                        .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+                } catch {
+                    // Offline, rate-limited, private repo — all fine, we just fall through.
+                    return null;
+                }
             }
 
             async function discoverPhotos() {
@@ -967,13 +1023,17 @@
                 return [...named, ...numbered].filter(Boolean);
             }
 
-            /** Prefer the generated list; fall back to guessing if it's missing or stale. */
+            /** Works down the three methods until one produces photos. */
             async function collectPhotos() {
-                const listed = Array.isArray(window.ALEX_PHOTOS) ? window.ALEX_PHOTOS : [];
+                const fromGitHub = await listFromGitHub();
+                if (fromGitHub && fromGitHub.length > 0) {
+                    const usable = await measureAll(fromGitHub);
+                    if (usable.length > 0) return usable;
+                }
 
+                const listed = Array.isArray(window.ALEX_PHOTOS) ? window.ALEX_PHOTOS : [];
                 if (listed.length > 0) {
-                    const checked = await Promise.all(listed.map((src) => tryLoad(src)));
-                    const usable = checked.filter(Boolean);
+                    const usable = await measureAll(listed);
                     if (usable.length > 0) return usable;
                 }
 
@@ -985,17 +1045,23 @@
 
                 const fragment = document.createDocumentFragment();
 
-                sources.forEach((src, index) => {
+                sources.forEach((photo, index) => {
                     const frame = document.createElement('figure');
                     frame.className = 'snap rise';
 
-                    // Hand-dropped angle, and every so often a wide frame for rhythm.
+                    // Hand-dropped angle.
                     const tilt = (Math.random() * 2 - 1) * MAX_TILT_DEG;
                     frame.style.setProperty('--tilt', `${tilt.toFixed(2)}deg`);
-                    if (Math.random() < WIDE_FRAME_CHANCE) frame.classList.add('is-wide');
+
+                    // The frame takes the photo's own shape, so a landscape shot is
+                    // shown as a landscape rather than cropped into a portrait.
+                    const ratio = photo.width / photo.height;
+                    const framed = Math.min(Math.max(ratio, MIN_RATIO), MAX_RATIO);
+                    frame.style.setProperty('--ratio', framed.toFixed(4));
+                    if (ratio > LANDSCAPE_RATIO) frame.classList.add('is-wide');
 
                     const img = document.createElement('img');
-                    img.src = src;
+                    img.src = photo.src;
                     img.alt = `Photo ${index + 1} of Alex`;
                     img.loading = index < 4 ? 'eager' : 'lazy';
 
